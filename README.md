@@ -1,51 +1,74 @@
-# Mini Help Desk
+# 🎫 Mini Help Desk
 
-A simple customer support ticket app, built with AI-assisted coding.
+**A simple support ticket app that shows both sides of customer service: an easy form for customers and a clear dashboard for the support team.**
 
-Customers fill in a short form to ask for help and instantly get a ticket number. The support team uses a dashboard to see every request, set priorities, move tickets from **New** to **In Progress** to **Resolved**, and leave internal notes for each other.
+### 👉 Try it live
 
-> **Demo only.** This app has no login yet and is meant to be used with **made-up data only**. See [Database permissions](#database-permissions-demo-mode) below.
+- **Customer page:** [support-ticket-app-sngw.vercel.app](https://support-ticket-app-sngw.vercel.app)
+- **Team dashboard:** [support-ticket-app-sngw.vercel.app/dashboard](https://support-ticket-app-sngw.vercel.app/dashboard)
 
-## Main features
+> **Demo note:** This app uses made-up data only. Please don't enter real personal information. The team dashboard is public on purpose for now, so anyone can explore it.
 
-**Customer page** (home page, `/`)
-- Support request form: name, email, subject, category (Billing, Technical Issue, Account, Other) and a description of the problem
-- Friendly confirmation screen showing the new ticket number (for example `#1007`)
+---
 
-**Team dashboard** (`/dashboard`)
-- Summary boxes showing how many tickets are New, In Progress and Resolved (click one to filter)
-- List of all tickets, newest first, with ticket number, customer, subject, category, priority, status and date submitted
-- Filter the list by status
-- Click any ticket to open its details, then change its status, set a priority (Low, Medium, High) and add internal notes
+## Screenshots
 
-**Extras**
-- Clean, responsive design that works on phones and desktops
-- Six sample tickets are added when you set up the database, so the dashboard isn't empty
-- A clear on-screen message if the database settings are missing
+**1. The customer fills in a short support form**
 
-## Tools used
+![Customer support form filled in with sample details](screenshots/1-customer-form.png)
 
-| Tool | What it does here |
-| --- | --- |
-| [Next.js](https://nextjs.org) (React) | Builds the web pages |
-| [Supabase](https://supabase.com) | Stores the tickets in a Postgres database |
-| [Tailwind CSS](https://tailwindcss.com) | Styling |
-| TypeScript | JavaScript with extra checks that catch mistakes early |
-| [Vercel](https://vercel.com) | Puts the app online |
+**2. They instantly get a friendly confirmation and a ticket number**
 
-## Project layout
+![Confirmation message showing ticket number #1013](screenshots/2-confirmation.png)
 
-```
-src/app/page.tsx              Customer page (home)
-src/app/dashboard/page.tsx    Team dashboard page
-src/components/               Building blocks: the form, dashboard, ticket details panel, header
-src/lib/supabase.ts           Connects to Supabase using environment variables
-src/lib/tickets.ts            Ticket categories, statuses, priorities and helpers
-supabase/setup.sql            Paste into Supabase to create the database table
-.env.example                  Template for your Supabase settings
-```
+**3. The support team sees every ticket, opens one, sets status and priority, and leaves internal notes**
 
-## Setup
+![Team dashboard with a billing ticket open in the details panel](screenshots/3-dashboard-ticket-open.png)
+
+---
+
+## Why I built this
+
+I'm a customer experience professional with 5+ years in digital health operations, and I'm learning to build my own tools with AI.
+
+I wanted to show that I understand how support teams actually work, from both sides:
+
+- **The customer's side:** asking for help should be quick, and you should know right away that your request landed.
+- **The team's side:** agents need to see what's new, decide what's urgent, track progress and share context with each other.
+
+## Key features
+
+- ✍️ Simple support form (name, email, subject, category, description)
+- ✅ Instant confirmation with a ticket number
+- 📊 Team dashboard with counts of New, In Progress and Resolved tickets
+- 🔎 Filter tickets by status
+- 🚦 Set priority (Low, Medium, High) and move tickets through each stage
+- 📝 Internal notes that only the team sees
+- 📱 Works on phones and desktops
+
+## Built with
+
+- **Next.js**: builds the web pages
+- **Supabase**: the database where tickets are stored
+- **Vercel**: puts the app online
+- **Claude Code**: AI-assisted development (I described what I wanted, then reviewed, tested and refined it)
+
+## What I learned
+
+- **Connecting a front end to a database.** The web pages talk to Supabase using *environment variables*: private settings kept outside the code, so keys never end up on GitHub.
+- **Troubleshooting a real bug.** At one point the app couldn't load any tickets. I traced it to the database URL: `/rest/v1` had been added to the end of it, and the code adds `/rest/v1` again on its own, so the address was broken. Removing the extra piece fixed it. It was a good reminder to check the simple things (like a setting) before assuming the code is wrong.
+- **Thinking about privacy and access.** Deciding who can see and change tickets matters, even in a demo.
+
+## What's next
+
+- 🔐 **Add a login for the team dashboard**, so only the support team can view and update tickets
+
+---
+
+## Run it yourself
+
+<details>
+<summary><strong>Setup steps (click to expand)</strong></summary>
 
 ### 1. Create the database in Supabase
 
@@ -58,7 +81,7 @@ supabase/setup.sql            Paste into Supabase to create the database table
 
 You need two values. Click the **Connect** button at the top of your Supabase project (or look under **Project Settings → API Keys** and **Data API**):
 
-- **Project URL**: looks like `https://abcdefgh.supabase.co`
+- **Project URL**: looks like `https://abcdefgh.supabase.co` (don't add `/rest/v1` to the end)
 - **Publishable key**: starts with `sb_publishable_…` (older projects call this the **anon public** key; either works)
 
 These keys are safe to use in a web browser *because* the database permissions decide what they can do. Never use the **secret** / `service_role` key in this app.
@@ -93,7 +116,7 @@ You need [Node.js](https://nodejs.org) 20 or newer.
 
 If you add or change the environment variables later, go to **Deployments**, open the menu (⋯) on the latest one and choose **Redeploy** so the new values take effect.
 
-## Database permissions (demo mode)
+### Database permissions (demo mode)
 
 Supabase protects tables with rules called *Row Level Security*. Because this demo has **no login**, `setup.sql` creates rules that let **anyone with the public key**:
 
@@ -105,9 +128,16 @@ Nobody can **delete** tickets through the app.
 
 This is fine for a portfolio demo with made-up data, but **don't use it for real customer information**. Before using it for real, add a login (for example with Supabase Auth) so only the support team can view and update tickets, and change the rules in `setup.sql` to match.
 
-## Ideas for next steps
+### Project layout
 
-- Team login with Supabase Auth, and stricter database rules
-- Email the customer a copy of their ticket
-- Search tickets by name, email or subject
-- Customer reply thread on each ticket
+```
+src/app/page.tsx              Customer page (home)
+src/app/dashboard/page.tsx    Team dashboard page
+src/components/               Building blocks: the form, dashboard, ticket details panel, header
+src/lib/supabase.ts           Connects to Supabase using environment variables
+src/lib/tickets.ts            Ticket categories, statuses, priorities and helpers
+supabase/setup.sql            Paste into Supabase to create the database table
+.env.example                  Template for your Supabase settings
+```
+
+</details>
