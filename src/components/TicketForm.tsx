@@ -34,28 +34,26 @@ export default function TicketForm() {
     setSubmitting(true);
     setError(null);
 
-    // Save the new ticket and ask Supabase to send back its ticket number.
-    const { data, error } = await supabase!
-      .from("tickets")
-      .insert({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        subject: form.subject.trim(),
-        category: form.category,
-        description: form.description.trim(),
-      })
-      .select("id")
-      .single();
+    // Save the new ticket using the "create_ticket" database function
+    // (see supabase/add-login.sql). Visitors aren't allowed to read tickets,
+    // so the function saves the ticket and sends back only its number.
+    const { data, error } = await supabase!.rpc("create_ticket", {
+      p_name: form.name.trim(),
+      p_email: form.email.trim(),
+      p_subject: form.subject.trim(),
+      p_category: form.category,
+      p_description: form.description.trim(),
+    });
 
     setSubmitting(false);
 
-    if (error) {
-      console.error(error);
+    if (error || typeof data !== "number") {
+      console.error(error ?? "create_ticket did not return a ticket number");
       setError("Sorry, we couldn't send your request. Please try again in a moment.");
       return;
     }
 
-    setTicketNumber(data.id);
+    setTicketNumber(data);
     setForm(emptyForm);
   }
 

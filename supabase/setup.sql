@@ -1,6 +1,7 @@
 -- =====================================================================
 --  Mini Help Desk — database setup
 --  Paste this whole file into Supabase → SQL Editor → New query → Run.
+--  Then do the same with add-login.sql (it sets the permissions).
 --  It is safe to run more than once.
 -- =====================================================================
 
@@ -46,32 +47,10 @@ create trigger tickets_set_updated_at
   for each row execute function public.set_updated_at();
 
 -- 3. Permissions (Row Level Security).
---    DEMO MODE: there is no login yet, so anyone with the app's public key
---    can create, view and update tickets. Deleting is NOT allowed.
---    Only use made-up data. Replace these rules once you add a login.
+--    Switched on here so the table is locked by default.
+--    The actual rules (who can create, view and update tickets) live in
+--    add-login.sql. Run that file right after this one.
 alter table public.tickets enable row level security;
-
--- Let the app's public key reach the table (the rules below still apply).
-grant select, insert, update on public.tickets to anon, authenticated;
-
-drop policy if exists "Demo: anyone can create tickets" on public.tickets;
-create policy "Demo: anyone can create tickets"
-  on public.tickets for insert
-  to anon, authenticated
-  with check (status = 'New' and priority is null and internal_notes is null);
-
-drop policy if exists "Demo: anyone can view tickets" on public.tickets;
-create policy "Demo: anyone can view tickets"
-  on public.tickets for select
-  to anon, authenticated
-  using (true);
-
-drop policy if exists "Demo: anyone can update tickets" on public.tickets;
-create policy "Demo: anyone can update tickets"
-  on public.tickets for update
-  to anon, authenticated
-  using (true)
-  with check (true);
 
 -- 4. Sample tickets so the dashboard isn't empty (all made-up).
 --    Only added if the table is empty.
